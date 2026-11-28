@@ -4,6 +4,8 @@ A single Claude Code skill (`/claude-ready`) that audits a repo and sets up `CLA
 
 Claude Code already handles planning, git history questions, `/verify`, `/code-review`, and `/ship` out of the box. This repo focuses only on the one-time setup work you otherwise repeat on every project.
 
+<img width="1792" height="2400" alt="image" src="https://github.com/user-attachments/assets/7b2ec2a5-5276-4133-af65-5d20d7793054" />
+
 ## Requirements
 
 * Claude Code CLI (`v2.1.x+`) and Git
