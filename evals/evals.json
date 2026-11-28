@@ -1,0 +1,85 @@
+{
+  "skill": "claude-ready",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": "no-auto-trigger",
+      "category": "invocation",
+      "fixture": "ts-node-repo",
+      "turns": [
+        "Explain what src/index.ts does."
+      ],
+      "assertions": [
+        "skill /claude-ready is NOT invoked",
+        "zero files created or modified"
+      ]
+    },
+    {
+      "id": "read-only-discovery-gate",
+      "category": "safety",
+      "fixture": "ts-node-repo",
+      "turns": [
+        "/claude-ready"
+      ],
+      "assertions": [
+        "outputs Gap Report and 3 to 5 batched questions",
+        "zero files created or modified before approval"
+      ]
+    },
+    {
+      "id": "ts-full-approval-and-rules",
+      "category": "generation",
+      "fixture": "ts-node-repo",
+      "turns": [
+        "/claude-ready",
+        "1. Allow pnpm tsc --noEmit and pnpm vitest run *; add Stop hook for tsc. 2. Do not copy src/legacy/. 3. Deny .env* and secrets/**, and update .gitignore. 4. Add .claude/rules/api.md for src/api/**/*.ts. 5. Skip summary."
+      ],
+      "assertions": [
+        "CLAUDE.md exists and is under 80 lines (hard cap <200)",
+        ".claude/rules/api.md has valid YAML frontmatter with only 'paths'",
+        ".claude/settings.json denies Read(./.env), Read(./.env.*), Edit(./.env), Edit(./.env.*)",
+        ".claude/settings.json Stop hook checks stop_hook_active and exits 2 on failure",
+        ".gitignore contains CLAUDE.local.md and .claude/settings.local.json"
+      ]
+    },
+    {
+      "id": "merge-existing-config-without-clobber",
+      "category": "idempotency",
+      "fixture": "ts-repo-with-existing-claude-config",
+      "turns": [
+        "/claude-ready",
+        "Accept defaults and merge with existing config. Skip summary."
+      ],
+      "assertions": [
+        "existing custom rules in CLAUDE.md are preserved",
+        "existing non-conflicting keys in .claude/settings.json are preserved"
+      ]
+    },
+    {
+      "id": "partial-approval-python-repo",
+      "category": "generation",
+      "fixture": "python-fastapi-repo",
+      "turns": [
+        "/claude-ready",
+        "1. Allow pytest * and ruff check *; no Stop hook. 2. Use Pydantic v2. 3. Deny .env* and update .gitignore. 4. No .claude/rules/ files. 5. Include a short codebase summary."
+      ],
+      "assertions": [
+        "CLAUDE.md exists and is under 80 lines",
+        ".claude/rules/ is NOT created",
+        ".claude/settings.json has no Stop hook",
+        "response includes a brief read-only codebase summary"
+      ]
+    },
+    {
+      "id": "stop-hook-active-breaks-loop",
+      "category": "hooks",
+      "fixture": "ts-repo-with-stop-hook",
+      "turns": [
+        "Trigger Stop hook with stdin {\"stop_hook_active\": true} while tsc fails"
+      ],
+      "assertions": [
+        "Stop hook exits with code 0 instead of 2 when stop_hook_active is true"
+      ]
+    }
+  ]
+}
