@@ -1,0 +1,201 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+echo "Validating claude-ready repository at ${REPO_ROOT}..."
+
+# 1. Bash syntax checks
+bash -n "${REPO_ROOT}/scripts/install.sh"
+bash -n "${REPO_ROOT}/scripts/validate.sh"
+echo "[OK] Bash syntax valid"
+
+# 2. Structural, JSON, YAML frontmatter, permissions, hooks, line-count, and link checks
+python3 - "$REPO_ROOT" <<'PY'
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+errors = []
+
+RESERVED_NAMES = {"synced", "anthropic-skills", "ship", "ship-local", "steward"}
+BAD_WRAPPER_RE = re.compile(
+    r"^Bash\((npx|devbox run|docker exec|mise exec|direnv exec|sudo|bash|sh|env)( |:\*|\*)"
+)
+VALID_HOOK_EVENTS = {
+    "PreToolUse", "PostToolUse", "PostToolUseFailure", "PostToolBatch",
+    "PermissionRequest", "PermissionDenied", "Stop", "StopFailure",
+    "SessionStart", "SessionEnd", "UserPromptSubmit", "Notification",
+}
+
+required = [
+    "README.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    ".gitignore",
+    "skills/claude-ready/SKILL.md",
+    "templates/CLAUDE.md",
+    "templates/settings.json",
+    "templates/settings.python.json",
+    "templates/rules/api.md",
+    "playbooks/cheatsheet.md",
+    "evals/evals.json",
+    ".github/workflows/validate.yml",
+]
+for rel in required:
+    if not (root / rel).is_file():
+        errors.append(f"Missing required file: {rel}")
+
+# Glob all templates/settings*.json + evals/evals.json
+settings_files = sorted((root / "templates").glob("settings*.json"))
+json_files = settings_files + [root / "evals/evals.json"]
+
+for p in json_files:
+    rel = str(p.relative_to(root))
+    if not p.is_file():
+        continue
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"Invalid JSON in {rel}: {exc}")
+        continue
+
+    if p in settings_files:
+        perms = data.get("permissions", {})
+        for rule in perms.get("allow", []):
+            if BAD_WRAPPER_RE.match(rule):
+                errors.append(f"Unsafe wrapper wildcard in {rel}: {rule}")
+            # Catch missing space before trailing *, e.g. Bash(pnpm lint*)
+            if re.match(r"^Bash\(.*[^ :]\*\)$", rule):
+                errors.append(f"Missing space before trailing * in {rel}: {rule}")
+            # Catch wildcard before subcommand, e.g. Bash(git * main), while allowing file globs like tests/*.py
+            if re.match(r"^Bash\([^)]*\*\s+[^)]+\)$", rule):
+                errors.append(f"Wildcard before subcommand in {rel}: {rule}")
+        deny = perms.get("deny", [])
+        for must_deny in ("Read(./.env)", "Read(./.env.*)", "Edit(./.env)", "Edit(./.env.*)"):
+            if must_deny not in deny:
+                errors.append(f"{rel} must deny {must_deny}")
+
+        # Validate hooks structure and shell syntax
+        hooks = data.get("hooks", {})
+        for event, entries in hooks.items():
+            if event not in VALID_HOOK_EVENTS:
+                errors.append(f"Unknown hook event '{event}' in {rel}")
+            if not isinstance(entries, list):
+                errors.append(f"Hook event '{event}' in {rel} must be a list")
+                continue
+            for entry in entries:
+                for h in entry.get("hooks", []):
+                    if h.get("type") == "command":
+                        cmd = h.get("command", "")
+                        if not cmd.strip():
+                            errors.append(f"Empty hook command in {rel} ({event})")
+                        else:
+                            res = subprocess.run(["sh", "-n", "-c", cmd], capture_output=True, text=True)
+                            if res.returncode != 0:
+                                errors.append(f"Invalid shell syntax in {rel} ({event}): {res.stderr.strip()}")
+                        if event == "Stop" and "stop_hook_active" not in cmd:
+                            errors.append(f"Stop hook in {rel} must guard against stop_hook_active")
+
+# Validate SKILL.md frontmatter & size
+skill_path = root / "skills/claude-ready/SKILL.md"
+if skill_path.is_file():
+    lines = skill_path.read_text(encoding="utf-8").splitlines()
+    if len(lines) > 120:
+        errors.append(f"SKILL.md too long ({len(lines)} lines; max 120)")
+    if not lines or lines[0].strip() != "---":
+        errors.append("SKILL.md must start with YAML frontmatter '---' on line 1")
+    else:
+        try:
+            end_idx = lines.index("---", 1)
+            fm = "\n".join(lines[1:end_idx])
+            name_m = re.search(r"^name:\s*(\S+)\s*$", fm, re.M)
+            desc_m = re.search(r"^description:\s*(.+)$", fm, re.M)
+            dmi_m = re.search(r"^disable-model-invocation:\s*true\s*$", fm, re.M)
+            if not name_m:
+                errors.append("SKILL.md frontmatter missing 'name'")
+            else:
+                sname = name_m.group(1).strip()
+                if sname.lower() in RESERVED_NAMES or sname.lower().startswith("anthropic-skills:"):
+                    errors.append(f"SKILL.md uses reserved name: {sname}")
+                if not re.match(r"^[a-z0-9-]+$", sname):
+                    errors.append(f"SKILL.md name '{sname}' must match ^[a-z0-9-]+$")
+                if sname != skill_path.parent.name:
+                    errors.append(f"SKILL.md name '{sname}' does not match folder '{skill_path.parent.name}'")
+            if not desc_m:
+                errors.append("SKILL.md frontmatter missing 'description'")
+            if not dmi_m:
+                errors.append("SKILL.md must set disable-model-invocation: true")
+        except ValueError:
+            errors.append("SKILL.md frontmatter missing closing '---'")
+
+# Validate templates/CLAUDE.md line count
+claude_md = root / "templates/CLAUDE.md"
+if claude_md.is_file():
+    nlines = len(claude_md.read_text(encoding="utf-8").splitlines())
+    if nlines >= 200:
+        errors.append(f"templates/CLAUDE.md has {nlines} lines (must be <200)")
+
+# Validate rules frontmatter has only 'paths' and at least one glob entry
+for rule_file in sorted((root / "templates/rules").glob("*.md")):
+    rel = str(rule_file.relative_to(root))
+    lines = rule_file.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].strip() != "---":
+        errors.append(f"{rel} missing YAML frontmatter")
+    else:
+        try:
+            end_idx = lines.index("---", 1)
+        except ValueError:
+            errors.append(f"{rel} frontmatter missing closing '---'")
+            continue
+        fm_lines = lines[1:end_idx]
+        top_keys = [l.split(":")[0].strip() for l in fm_lines if re.match(r"^[A-Za-z0-9_-]+:", l)]
+        if top_keys != ["paths"]:
+            errors.append(f"{rel} frontmatter keys must only be ['paths'], got {top_keys}")
+        glob_entries = [l.strip() for l in fm_lines if l.strip().startswith("- ")]
+        if not glob_entries:
+            errors.append(f"{rel} 'paths:' list must include at least one glob entry")
+
+# Validate relative links in all top-level and playbook Markdown files
+for md_rel in ["README.md", "CONTRIBUTING.md", "playbooks/cheatsheet.md"]:
+    md_path = root / md_rel
+    if not md_path.is_file():
+        continue
+    md_text = md_path.read_text(encoding="utf-8")
+    for label, target in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", md_text):
+        if target.startswith(("http://", "https://", "#", "mailto:")):
+            continue
+        target_no_frag = target.split("#", 1)[0]
+        if not target_no_frag:
+            continue
+        if not (md_path.parent / target_no_frag).exists():
+            errors.append(f"Broken relative link in {md_rel}: [{label}]({target})")
+
+if errors:
+    for e in errors:
+        print(f"[FAIL] {e}", file=sys.stderr)
+    sys.exit(1)
+
+print("[OK] All JSON, frontmatter, permission, hook, line-count, and link checks passed")
+PY
+
+# 3. Smoke-test install.sh across --global --dry-run, --repo, and --symlink (including spaces in path)
+TMP_TEST_DIR="$(mktemp -d)"
+trap 'rm -rf -- "$TMP_TEST_DIR"' EXIT
+SPACE_REPO="${TMP_TEST_DIR}/my sample repo"
+mkdir -p -- "$SPACE_REPO"
+
+"${REPO_ROOT}/scripts/install.sh" --global --dry-run >/dev/null
+"${REPO_ROOT}/scripts/install.sh" --repo "$SPACE_REPO" >/dev/null
+test -f "${SPACE_REPO}/.claude/skills/claude-ready/SKILL.md"
+
+SPACE_LINK_REPO="${TMP_TEST_DIR}/my symlink repo"
+mkdir -p -- "$SPACE_LINK_REPO"
+"${REPO_ROOT}/scripts/install.sh" --symlink "$SPACE_LINK_REPO" >/dev/null
+test -L "${SPACE_LINK_REPO}/.claude/skills/claude-ready"
+echo "[OK] scripts/install.sh smoke tests passed (global dry-run, repo, symlink, spaces in path)"
