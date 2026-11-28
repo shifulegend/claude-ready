@@ -16,4 +16,4 @@ jobs:
       - name: ShellCheck scripts
         run: shellcheck scripts/install.sh scripts/validate.sh
       - name: Run repository validator
-        run: bash scripts/validate.sh
+        run: ./scripts/validate.sh

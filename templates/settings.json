@@ -11,14 +11,31 @@
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
+      "Read(./.env.local)",
+      "Read(./.env.production)",
+      "Read(./.env.development)",
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Read(**/.env.local)",
       "Edit(./.env)",
       "Edit(./.env.*)",
+      "Edit(./.env.local)",
+      "Edit(./.env.production)",
+      "Edit(./.env.development)",
       "Edit(**/.env)",
       "Edit(**/.env.*)",
+      "Edit(**/.env.local)",
+      "Write(./.env)",
+      "Write(./.env.*)",
+      "Write(./.env.local)",
+      "Write(./.env.production)",
+      "Write(./.env.development)",
+      "Write(**/.env)",
+      "Write(**/.env.*)",
+      "Write(**/.env.local)",
       "Read(./secrets/**)",
-      "Edit(./secrets/**)"
+      "Edit(./secrets/**)",
+      "Write(./secrets/**)"
     ]
   },
   "hooks": {
@@ -28,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path // empty'); if [ -n \"$f\" ] && [ -x ./node_modules/.bin/prettier ]; then ./node_modules/.bin/prettier --write --ignore-unknown -- \"$f\" || true; fi"
+            "command": "command -v jq >/dev/null || exit 0; f=$(jq -r '.tool_input.file_path // empty'); if [ -n \"$f\" ] && [ -x ./node_modules/.bin/prettier ]; then ./node_modules/.bin/prettier --write --ignore-unknown -- \"$f\" || true; fi"
           }
         ]
       }
@@ -38,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "input=$(cat); [ \"$(printf '%s' \"$input\" | jq -r '.stop_hook_active // false')\" = \"true\" ] && exit 0; command -v pnpm >/dev/null || exit 0; pnpm tsc --noEmit 1>&2 || exit 2"
+            "command": "command -v jq >/dev/null || exit 0; input=$(cat); [ \"$(printf '%s' \"$input\" | jq -r '.stop_hook_active // false')\" = \"true\" ] && exit 0; command -v pnpm >/dev/null || exit 0; pnpm tsc --noEmit 1>&2 || exit 2"
           }
         ]
       }

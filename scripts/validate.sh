@@ -162,7 +162,7 @@ for rule_file in sorted((root / "templates/rules").glob("*.md")):
             errors.append(f"{rel} 'paths:' list must include at least one glob entry")
 
 # Validate relative links in all top-level and playbook Markdown files
-for md_rel in ["README.md", "CONTRIBUTING.md", "playbooks/cheatsheet.md"]:
+for md_rel in ["README.md", "CONTRIBUTING.md", "SECURITY.md", "playbooks/cheatsheet.md", "skills/claude-ready/SKILL.md"]:
     md_path = root / md_rel
     if not md_path.is_file():
         continue

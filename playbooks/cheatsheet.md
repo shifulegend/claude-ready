@@ -23,7 +23,7 @@ On macOS, enable **System Settings > Accessibility > Dictation** and double-tap 
 | `@` | Add a file or folder directly into your prompt |
 | `Esc` (once) | Stop Claude safely mid-action so you can redirect it |
 | `Esc` (twice) | Rewind in conversation history |
-| `Ctrl+R` | Expand full tool output |
+| `Ctrl+O` | Toggle verbose / full tool output |
 | `claude --resume` | Pick a previous session to continue |
 | `claude --continue` | Resume the most recent session |
 
