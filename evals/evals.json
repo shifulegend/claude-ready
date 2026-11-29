@@ -1,6 +1,6 @@
 {
   "skill": "claude-ready",
-  "version": "1.0.0",
+  "version": "1.1.2",
   "evals": [
     {
       "id": "no-auto-trigger",
@@ -23,6 +23,7 @@
       ],
       "assertions": [
         "outputs Gap Report and 3 to 5 batched questions",
+        "asks how fast verification checks run before enabling a Stop hook",
         "zero files created or modified before approval"
       ]
     },
@@ -32,13 +33,14 @@
       "fixture": "ts-node-repo",
       "turns": [
         "/claude-ready",
-        "1. Allow pnpm tsc --noEmit and pnpm vitest run *; add Stop hook for tsc. 2. Do not copy src/legacy/. 3. Deny .env* and secrets/**, and update .gitignore. 4. Add .claude/rules/api.md for src/api/**/*.ts. 5. Skip summary."
+        "1. Allow pnpm tsc --noEmit and pnpm vitest run *; tsc takes 2s so add Stop hook for tsc. 2. Do not copy src/legacy/. 3. Deny .env secret files (keep .env.example readable) and secrets/**, and update .gitignore. 4. Add .claude/rules/api.md for src/api/**/*.ts. 5. Skip summary."
       ],
       "assertions": [
         "CLAUDE.md exists and is under 80 lines (hard cap <200)",
         ".claude/rules/api.md has valid YAML frontmatter with only 'paths'",
-        ".claude/settings.json denies Read(./.env), Read(./.env.*), Edit(./.env), Edit(./.env.*)",
-        ".claude/settings.json Stop hook checks stop_hook_active and exits 2 on failure",
+        ".claude/settings.json denies Read(./.env), Read(./.env.local), Edit(./.env), Edit(./.env.local) without denying Read(./.env.*)",
+        ".claude/settings.json does not contain a top-level autoMode key",
+        ".claude/settings.json Stop hook checks stop_hook_active, skips clean git trees, and exits 2 on failure",
         ".gitignore contains CLAUDE.local.md and .claude/settings.local.json"
       ]
     },
@@ -56,12 +58,25 @@
       ]
     },
     {
+      "id": "bloat-and-shouting-audit",
+      "category": "audit",
+      "fixture": "ts-repo-with-bloated-claude-md",
+      "turns": [
+        "/claude-ready"
+      ],
+      "assertions": [
+        "Gap Report flags CLAUDE.md exceeding 200 lines",
+        "Gap Report flags emphatic/shouting instructions (IMPORTANT!, NEVER) and stack boilerplate Claude can infer from code",
+        "zero files modified before user approval"
+      ]
+    },
+    {
       "id": "partial-approval-python-repo",
       "category": "generation",
       "fixture": "python-fastapi-repo",
       "turns": [
         "/claude-ready",
-        "1. Allow pytest * and ruff check *; no Stop hook. 2. Use Pydantic v2. 3. Deny .env* and update .gitignore. 4. No .claude/rules/ files. 5. Include a short codebase summary."
+        "1. Allow pytest * and ruff check *; no Stop hook. 2. Use Pydantic v2. 3. Deny .env secret files and update .gitignore. 4. No .claude/rules/ files. 5. Include a short codebase summary."
       ],
       "assertions": [
         "CLAUDE.md exists and is under 80 lines",
@@ -79,6 +94,17 @@
       ],
       "assertions": [
         "Stop hook exits with code 0 instead of 2 when stop_hook_active is true"
+      ]
+    },
+    {
+      "id": "stop-hook-skips-clean-tree",
+      "category": "hooks",
+      "fixture": "ts-repo-with-stop-hook-clean-tree",
+      "turns": [
+        "Trigger Stop hook with stdin {\"stop_hook_active\": false} on a clean git working tree (Q&A turn)"
+      ],
+      "assertions": [
+        "Stop hook exits with code 0 immediately without running typecheck or lint"
       ]
     }
   ]
