@@ -30,6 +30,7 @@ VALID_HOOK_EVENTS = {
     "PreToolUse", "PostToolUse", "PostToolUseFailure", "PostToolBatch",
     "PermissionRequest", "PermissionDenied", "Stop", "StopFailure",
     "SessionStart", "SessionEnd", "UserPromptSubmit", "Notification",
+    "TaskCreated", "TaskCompleted", "TeammateIdle", "SubagentStart", "SubagentStop",
 }
 
 required = [
@@ -51,6 +52,10 @@ for rel in required:
     if not (root / rel).is_file():
         errors.append(f"Missing required file: {rel}")
 
+claude_md = root / "templates/CLAUDE.md"
+claude_md_text = claude_md.read_text(encoding="utf-8") if claude_md.is_file() else ""
+references_env_example = ".env.example" in claude_md_text
+
 # Glob all templates/settings*.json + evals/evals.json
 settings_files = sorted((root / "templates").glob("settings*.json"))
 json_files = settings_files + [root / "evals/evals.json"]
@@ -66,6 +71,9 @@ for p in json_files:
         continue
 
     if p in settings_files:
+        if "autoMode" in data:
+            errors.append(f"{rel} must not set top-level 'autoMode' (ignored by Claude Code in project settings)")
+
         perms = data.get("permissions", {})
         for rule in perms.get("allow", []):
             if BAD_WRAPPER_RE.match(rule):
@@ -77,9 +85,19 @@ for p in json_files:
             if re.match(r"^Bash\([^)]*\*\s+[^)]+\)$", rule):
                 errors.append(f"Wildcard before subcommand in {rel}: {rule}")
         deny = perms.get("deny", [])
-        for must_deny in ("Read(./.env)", "Read(./.env.*)", "Edit(./.env)", "Edit(./.env.*)"):
+        for must_deny in (
+            "Read(./.env)", "Read(./.env.local)",
+            "Edit(./.env)", "Edit(./.env.local)",
+        ):
             if must_deny not in deny:
                 errors.append(f"{rel} must deny {must_deny}")
+        for rule in deny:
+            if rule.startswith("Write("):
+                errors.append(f"{rel} contains no-op Write() rule '{rule}' (use Edit() which covers Edit, Write, and NotebookEdit)")
+        if references_env_example:
+            for blocking_rule in ("Read(./.env.*)", "Read(**/.env.*)", "Read(./.env.example)", "Read(**/.env.example)"):
+                if blocking_rule in deny:
+                    errors.append(f"{rel} denies {blocking_rule}, which blocks .env.example referenced in templates/CLAUDE.md")
 
         # Validate hooks structure and shell syntax
         hooks = data.get("hooks", {})
@@ -99,8 +117,11 @@ for p in json_files:
                             res = subprocess.run(["sh", "-n", "-c", cmd], capture_output=True, text=True)
                             if res.returncode != 0:
                                 errors.append(f"Invalid shell syntax in {rel} ({event}): {res.stderr.strip()}")
-                        if event == "Stop" and "stop_hook_active" not in cmd:
-                            errors.append(f"Stop hook in {rel} must guard against stop_hook_active")
+                        if event == "Stop":
+                            if "stop_hook_active" not in cmd:
+                                errors.append(f"Stop hook in {rel} must guard against stop_hook_active")
+                            if "git diff --quiet" not in cmd:
+                                errors.append(f"Stop hook in {rel} must skip when working tree is clean")
 
 # Validate SKILL.md frontmatter & size
 skill_path = root / "skills/claude-ready/SKILL.md"
@@ -135,9 +156,8 @@ if skill_path.is_file():
             errors.append("SKILL.md frontmatter missing closing '---'")
 
 # Validate templates/CLAUDE.md line count
-claude_md = root / "templates/CLAUDE.md"
 if claude_md.is_file():
-    nlines = len(claude_md.read_text(encoding="utf-8").splitlines())
+    nlines = len(claude_md_text.splitlines())
     if nlines >= 200:
         errors.append(f"templates/CLAUDE.md has {nlines} lines (must be <200)")
 
