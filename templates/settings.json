@@ -10,32 +10,31 @@
     ],
     "deny": [
       "Read(./.env)",
-      "Read(./.env.*)",
       "Read(./.env.local)",
-      "Read(./.env.production)",
       "Read(./.env.development)",
+      "Read(./.env.production)",
+      "Read(./.env.staging)",
+      "Read(./.env.test)",
       "Read(**/.env)",
-      "Read(**/.env.*)",
       "Read(**/.env.local)",
+      "Read(**/.env.development)",
+      "Read(**/.env.production)",
+      "Read(**/.env.staging)",
+      "Read(**/.env.test)",
       "Edit(./.env)",
-      "Edit(./.env.*)",
       "Edit(./.env.local)",
-      "Edit(./.env.production)",
       "Edit(./.env.development)",
+      "Edit(./.env.production)",
+      "Edit(./.env.staging)",
+      "Edit(./.env.test)",
       "Edit(**/.env)",
-      "Edit(**/.env.*)",
       "Edit(**/.env.local)",
-      "Write(./.env)",
-      "Write(./.env.*)",
-      "Write(./.env.local)",
-      "Write(./.env.production)",
-      "Write(./.env.development)",
-      "Write(**/.env)",
-      "Write(**/.env.*)",
-      "Write(**/.env.local)",
+      "Edit(**/.env.development)",
+      "Edit(**/.env.production)",
+      "Edit(**/.env.staging)",
+      "Edit(**/.env.test)",
       "Read(./secrets/**)",
-      "Edit(./secrets/**)",
-      "Write(./secrets/**)"
+      "Edit(./secrets/**)"
     ]
   },
   "hooks": {
@@ -55,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v jq >/dev/null || exit 0; input=$(cat); [ \"$(printf '%s' \"$input\" | jq -r '.stop_hook_active // false')\" = \"true\" ] && exit 0; command -v pnpm >/dev/null || exit 0; pnpm tsc --noEmit 1>&2 || exit 2"
+            "command": "command -v jq >/dev/null || exit 0; input=$(cat); [ \"$(printf '%s' \"$input\" | jq -r '.stop_hook_active // false')\" = \"true\" ] && exit 0; if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git diff --quiet && git diff --cached --quiet && [ -z \"$(git ls-files --others --exclude-standard)\" ] && exit 0; fi; command -v pnpm >/dev/null || exit 0; pnpm tsc --noEmit 1>&2 || exit 2"
           }
         ]
       }
