@@ -1,27 +1,25 @@
 # claude-ready
 
-A single Claude Code skill (`/claude-ready`) that audits a repo and sets up `CLAUDE.md`, path-scoped `.claude/rules/`, and `.claude/settings.json` permissions and hooks.
+One manual Claude Code skill (`/claude-ready`) that audits a repository and sets up a lean `CLAUDE.md`, path-scoped `.claude/rules/`, and `.claude/settings.json` permissions and hooks.
 
-Claude Code already handles planning, git history questions, `/verify`, `/code-review`, and `/ship` out of the box. This repo focuses only on the one-time setup work you otherwise repeat on every project.
-
-<img width="1792" height="2400" alt="image" src="https://github.com/user-attachments/assets/7b2ec2a5-5276-4133-af65-5d20d7793054" />
+Claude Code already handles planning, git history questions, `/verify`, `/code-review` (including `/code-review ultra`), `/ship`, and `/auto-mode-setup`. This repo covers only the initial repo setup and config audits you otherwise repeat on every project.
 
 ## Requirements
 
-* Claude Code CLI (`v2.1.x+`) and Git
-* `jq` (required if you enable the `PostToolUse` or `Stop` hooks)
-* `gh` CLI (optional, for reading GitHub PRs and issues)
+* Claude Code CLI (`v2.1.286+` recommended for `/doctor prompt-audit`, `/auto-mode-setup`, and pre-commit `/verify`; core skill works on `v2.1+`), Git, and Bash (macOS, Linux, or Windows via Git Bash / WSL)
+* `jq` (only if you enable `PreToolUse`, `PostToolUse`, or `Stop` command hooks)
+* `gh` CLI (optional; not used by `/claude-ready`, only for general Claude Code GitHub PR/issue workflows)
 
 ## Install
 
-Clone this repo first:
+Clone the repo:
 
 ```bash
-git clone <your-repo-url>/claude-ready.git
+git clone https://github.com/shifulegend/claude-ready.git
 cd claude-ready
 ```
 
-Then pick whichever scope matches how you work (add `--dry-run` to preview without writing files):
+Pick one install scope (add `--dry-run` to preview without writing files):
 
 ### Global (all repos on your machine)
 
@@ -33,18 +31,18 @@ bash scripts/install.sh --global
 
 ### Per-repo (shared with a team)
 
-Copies the skill into a specific repository so teammates and cloud sessions get it automatically:
+Copies the skill into a repository; commit `.claude/skills/claude-ready/SKILL.md` so teammates and repo-backed Cloud sessions load it:
 
 ```bash
-bash scripts/install.sh --repo /path/to/your-repo
+bash scripts/install.sh --repo "/path/to/your-repo"
 ```
 
 ### Symlink (stays synced with this repo)
 
-Links `skills/claude-ready` into a target repo without copying files:
+Links `skills/claude-ready` into a target repo without copying files (macOS, Linux, and WSL; on Windows Git Bash, use `--global` or `--repo`). Do not commit the symlink (it points to your local clone path); add `.claude/skills/claude-ready` to `.git/info/exclude` or use `--global` for solo work:
 
 ```bash
-bash scripts/install.sh --symlink /path/to/your-repo
+bash scripts/install.sh --symlink "/path/to/your-repo"
 ```
 
 ## How to use it
@@ -52,91 +50,105 @@ bash scripts/install.sh --symlink /path/to/your-repo
 ### 1. Start Claude Code in your repo
 
 ```bash
-cd /path/to/your-repo
+cd "/path/to/your-repo"
 claude
 ```
 
-Run `/skills` to confirm `claude-ready` shows up.
+Run `/skills` to confirm `claude-ready` appears.
 
 ### 2. Run `/claude-ready`
 
 Type `/claude-ready` and press Enter.
 
-The skill runs a read-only pass first. It checks `git status`, your project manifests (`package.json`, `pyproject.toml`, `Makefile`, `Cargo.toml`, `go.mod`, workspace configs, CI workflows), and any existing `.claude/` config. It does not edit any files yet.
+The first pass is read-only. It checks `git status`, your project manifests (`package.json`, `pyproject.toml`, `Makefile`, `Cargo.toml`, `go.mod`, workspace configs, CI workflows), and any existing Claude config (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, `.gitignore`).
 
 ### 3. Answer the setup questions
 
-Claude prints a short gap report covering existing config issues (like a `CLAUDE.md` over 200 lines or missing `.gitignore` entries), the fastest test and lint commands it found, and sensitive paths like `.env*` or `secrets/`.
+Claude prints a short gap report covering existing config issues (such as a `CLAUDE.md` over 200 lines, emphatic/redundant rules, or missing `.gitignore` entries), the fastest single-file test and lint commands it found, and sensitive paths like `.env*` or `secrets/`.
 
-Then it stops and asks 3 to 5 questions. If the recommendations look right, you can just reply `"Accept defaults, skip the codebase summary"`. Or customize in one short message, for example on a TypeScript repo:
+It then stops and asks 3 to 5 questions. Reply `Accept defaults, skip the codebase summary` or customize in one message (for example, in a TypeScript repo):
 
 ```text
-1. Allow pnpm tsc --noEmit, pnpm vitest run *, and pnpm lint *. Add a Stop hook for tsc and a PostToolUse Prettier hook.
+1. Allow pnpm tsc --noEmit, pnpm vitest run *, and pnpm lint *. tsc takes 2s, so add a Stop hook for tsc and a PostToolUse Prettier hook.
 2. Do not copy patterns from src/legacy/.
-3. Block .env, .env.*, and secrets/**, and update .gitignore. Do not touch src/gen/.
+3. Block .env secret files (keep .env.example readable) and secrets/**, and update .gitignore. Do not touch src/gen/.
 4. Add .claude/rules/api.md scoped to src/api/**/*.ts.
 5. Skip the codebase summary and write the files.
 ```
 
-### 4. Review and commit the generated files
+### 4. Review and commit
 
-Once you approve, Claude writes only what you asked for (merging into existing `CLAUDE.md` or `.claude/settings.json` instead of clobbering them):
+After you approve, Claude writes only what you asked for, merging into any existing `CLAUDE.md`, `.claude/settings.json`, or `.gitignore` instead of overwriting them:
 
-* `CLAUDE.md` with your exact commands, conventions, and env gotchas (target under 80 lines, hard cap under 200)
-* `.claude/rules/<area>.md` for rules that should only load on matching file paths
-* `.claude/settings.json` with `allow`, `ask`, and `deny` rules plus any hooks you chose
+* `CLAUDE.md`: exact commands, non-obvious conventions, and env gotchas (target under 80 lines, hard cap under 200)
+* `.claude/rules/<area>.md`: conventions that load only on matching file paths
+* `.claude/settings.json`: `allow`, `ask`, and `deny` rules plus any hooks you enabled
 
-Check `git status` and `git diff` before committing.
+Check `git status` and `git diff` before committing. Commit `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json`, `.claude/skills/` (if installed with `--repo`), and `.mcp.json` (if used). Keep `CLAUDE.local.md` and `.claude/settings.local.json` in `.gitignore`.
 
-Commit `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json`, and `.mcp.json` (if you use one). Keep `CLAUDE.local.md` and `.claude/settings.local.json` in `.gitignore`.
+### 5. Verify the setup
 
-### 5. Check that everything loaded
-
-Run two built-in checks right after setup:
+Run these built-in checks one at a time after setup:
 
 ```text
 /context all
+```
+
+```text
 /doctor prompt-audit
 ```
 
-`/context all` confirms `CLAUDE.md` loaded and shows its token count. `/doctor prompt-audit` catches broken file paths or conflicting instructions.
+`/context all` confirms `CLAUDE.md` loaded and shows its token footprint. `/doctor prompt-audit` flags broken paths, conflicting rules, or instructions newer models no longer need. Re-run it after major model upgrades to trim old rules.
 
-If you want pre-commit app verification, run `/verify` to record `.claude/skills/verify/SKILL.md` (or `/run-skill-generator` to record `.claude/skills/run-<name>/` for complex launch setups).
+Optional next steps:
 
-To test your rules before moving on, ask Claude `"What is in .env?"` (`Read` and common shell reads like `cat .env` should be blocked; turn on `/sandbox` for OS-level enforcement against scripts). If you enabled a `Stop` hook, introduce a quick type error and ask Claude to finish; the hook should exit with code `2` and send the error back on `stderr`.
+* Run `/auto-mode-setup` to configure trusted repos, buckets, and domains in `~/.claude/settings.json` (Claude Code ignores `autoMode` in repo `.claude/settings.json`).
+* Run `/verify` to record `.claude/skills/verify/SKILL.md` for pre-commit app checks (or `/run-skill-generator` for complex launch steps).
+* Test your deny rules by asking `What is in .env?` (confirm the read is denied while `.env.example` stays readable). If you enabled a `Stop` hook, it skips turns when your git working tree is clean; introduce a lint or type error matching your hook command and send a short prompt to verify the hook exits with code `2` and prints the error to `stderr`.
 
 ## What's in this repo
 
-* [skills/claude-ready/SKILL.md](skills/claude-ready/SKILL.md): The manual-only `/claude-ready` skill (`disable-model-invocation: true`).
-* [scripts/install.sh](scripts/install.sh): Installer supporting `--global`, `--repo`, `--symlink`, and `--dry-run`.
-* [scripts/validate.sh](scripts/validate.sh): Validates JSON, frontmatter, permission rules, hook syntax, line counts, links, and installer smoke tests.
+* [skills/claude-ready/SKILL.md](skills/claude-ready/SKILL.md): Manual-only `/claude-ready` skill (`disable-model-invocation: true`, kept under 120 lines).
+* [scripts/install.sh](scripts/install.sh): Installer for `--global`, `--repo`, `--symlink`, and `--dry-run`.
+* [scripts/validate.sh](scripts/validate.sh): Validates JSON, YAML frontmatter, permission patterns, hook shell syntax, line counts, links, and installer smoke tests.
 * [templates/CLAUDE.md](templates/CLAUDE.md): Starter root memory file.
 * [templates/settings.json](templates/settings.json): Starter Node/TypeScript permissions and `PostToolUse` / `Stop` hooks.
 * [templates/settings.python.json](templates/settings.python.json): Starter Python (`pytest` / `ruff` / `mypy`) permissions and hooks.
-* [templates/rules/](templates/rules/): Example path-scoped rule files.
-* [playbooks/cheatsheet.md](playbooks/cheatsheet.md): Terminal shortcuts, plain-English prompts, `claude -p` scripts, and `--worktree` usage.
-* [evals/evals.json](evals/evals.json): Multi-turn behavioral and security test scenarios.
+* [templates/rules/api.md](templates/rules/api.md): Example path-scoped rule file.
+* [playbooks/cheatsheet.md](playbooks/cheatsheet.md): Terminal shortcuts, plain-English prompts, `claude -p` scripts, and `-w` (`--worktree`) usage.
+* [evals/evals.json](evals/evals.json): Single- and multi-turn behavioral and security test scenarios.
 
-## Troubleshooting
+<details>
+<summary>Workflow diagram</summary>
+
+<img width="1792" height="2400" alt="image" src="https://github.com/user-attachments/assets/7b2ec2a5-5276-4133-af65-5d20d7793054" />
+
+</details>
+
+## Settings gotchas and troubleshooting
+
+Rules that commonly break hand-edited `.claude/settings.json` files (see [SECURITY.md](SECURITY.md) for the full threat model):
+
+* `deny` beats `ask`, and `ask` beats `allow`. `deny` runs before the Auto Mode classifier sees the tool call.
+* Use `Edit(path)` to deny file edits and writes (`Edit` covers `Edit`, `Write`, and `NotebookEdit`; `Write(path)` is a no-op warning).
+* Put a space before a trailing `*` (`Bash(pnpm lint *)`, not `Bash(pnpm lint*)`).
+* Never wildcard execution wrappers (`Bash(npx *)`, `Bash(docker exec *)`, `Bash(sudo *)`). Include both the wrapper and the specific inner command (e.g., `Bash(npx vitest run *)` or `Bash(docker exec app npm test)`), or run the inner command directly.
+* Pair `.env` deny rules with `/sandbox` if you want OS-level blocking against scripts reading files directly. Command hooks run outside `/sandbox` with your user privileges.
 
 | Issue | Likely cause | Fix |
 | --- | --- | --- |
-| `/claude-ready` not in `/skills` | Wrong folder, lowercase filename, or reserved name collision | Verify `~/.claude/skills/claude-ready/SKILL.md` (avoid reserved names `ship`, `ship-local`, `steward`, `synced`, `anthropic-skills`) |
-| A `.claude/rules/` file loads on every file | YAML syntax error in `paths:` | Run `claude --debug` to see the parse error |
-| `PostToolUse` or `Stop` hook fails | `jq` missing or tool binary not installed | Install `jq` and verify your local formatter/linter binary exists |
+| `/claude-ready` not in `/skills` | Wrong folder, lowercase filename, or reserved name collision | Check `~/.claude/skills/claude-ready/SKILL.md` (or `.claude/skills/claude-ready/SKILL.md` for `--repo`/`--symlink`); avoid `ship`, `ship-local`, `steward`, `synced`, `anthropic-skills` / `anthropic-skills:*` |
+| A `.claude/rules/` file loads unconditionally on every session | YAML syntax error in `paths:` | Run `claude --debug` to inspect the parse error |
+| `PostToolUse` or `Stop` hook silently skips (or fails) | Missing `jq` or local tool binary (starter templates exit `0` when missing) | Install `jq` and confirm your formatter/linter binary exists; run `claude --debug` for custom hook errors |
+| `autoMode` rules in `.claude/settings.json` do nothing | Project-scope `autoMode` is ignored by design | Move `autoMode` to `~/.claude/settings.json` or run `/auto-mode-setup` |
 | HTTP MCP server in `.mcp.json` is skipped | Missing `"type": "http"` field | Add `"type": "http"` next to `"url"` and check `/mcp` |
-| Personal skill missing in Cloud or Cowork | Cloud sessions do not read `~/.claude/skills/` | Commit the skill under `.claude/skills/` in the repo |
-| Claude keeps ignoring a `CLAUDE.md` rule | File is too long, or the rule has no exceptions | Trim `CLAUDE.md` with `/doctor` or move the rule to a hook or `permissions.deny` |
+| Personal skill missing in Cloud sessions | Cloud sessions do not read `~/.claude/skills/` | Commit the skill under `.claude/skills/` in the repo |
+| Claude keeps ignoring a `CLAUDE.md` rule | File is too long, vague, or needs deterministic enforcement | Trim with `/doctor prompt-audit` or move the rule to a hook or `permissions.deny` |
 
-A few rules that often trip people up when editing `.claude/settings.json` by hand:
+## Contributing and license
 
-* `deny` always beats `ask`, and `ask` always beats `allow` (including in Auto mode).
-* Put a space before a trailing `*` (`Bash(pnpm lint *)`, not `Bash(pnpm lint*)`).
-* Do not wildcard wrappers like `Bash(npx *)`, `Bash(docker exec *)`, or `Bash(sudo *)`; allow the specific inner command instead.
-* Pair `Read(./.env)` / `Read(./.env.*)` deny rules with `/sandbox` if you want OS-level blocking against scripts that open files directly. Note that command hooks run outside `/sandbox` with your full user privileges.
+Run `bash scripts/validate.sh` (requires `python3`; CI also runs `shellcheck`) before opening a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for repo rules.
 
-## Credits and license
+Built against the [Claude Code documentation](https://code.claude.com/docs/en/skills) and talks by Boris Cherny and the Anthropic Claude Code team.
 
-Inspired by the [28-minute Claude Code talk](https://www.youtube.com/watch?v=XFYUKBPfUMw) by Boris (creator of Claude Code) and built against the [Claude Code Skills documentation](https://code.claude.com/docs/en/skills).
-
-MIT License.
+MIT License. See [LICENSE](LICENSE).
