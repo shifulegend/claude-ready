@@ -2,7 +2,7 @@
 
 One manual Claude Code skill (`/claude-ready`) that audits a repository and sets up a lean `CLAUDE.md`, path-scoped `.claude/rules/`, and `.claude/settings.json` permissions and hooks.
 
-Claude Code already handles planning, git history questions, `/verify`, `/code-review` (including `/code-review ultra`), `/ship`, and `/auto-mode-setup`. This repo covers only the initial repo setup and config audits you otherwise repeat on every project.
+This repo covers only the initial repo setup and config audits you otherwise repeat on every project, without duplicating workflows Claude Code already handles.
 
 ## Requirements
 
