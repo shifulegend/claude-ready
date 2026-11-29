@@ -86,6 +86,8 @@ After you approve, Claude writes only what you asked for, merging into any exist
 
 Check `git status` and `git diff` before committing. Commit `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json`, `.claude/skills/` (if installed with `--repo`), and `.mcp.json` (if used). Keep `CLAUDE.local.md` and `.claude/settings.local.json` in `.gitignore`.
 
+For daily workflows after setup, use Claude Code's built-in Plan Mode, /code-review, and /ship.
+
 ### 5. Verify the setup
 
 Run these built-in checks one at a time after setup:
