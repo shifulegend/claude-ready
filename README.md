@@ -1,5 +1,7 @@
 # claude-ready
 
+[![Sponsor](https://img.shields.io/github/sponsors/shifulegend?label=Sponsor&logo=github&color=ea4aaa)](https://github.com/sponsors/shifulegend)
+
 One manual Claude Code skill (`/claude-ready`) that audits a repository and sets up a lean `CLAUDE.md`, path-scoped `.claude/rules/`, and `.claude/settings.json` permissions and hooks.
 
 This repo covers only the initial repo setup and config audits you otherwise repeat on every project, without duplicating workflows Claude Code already handles.
@@ -146,6 +148,13 @@ Rules that commonly break hand-edited `.claude/settings.json` files (see [SECURI
 | HTTP MCP server in `.mcp.json` is skipped | Missing `"type": "http"` field | Add `"type": "http"` next to `"url"` and check `/mcp` |
 | Personal skill missing in Cloud sessions | Cloud sessions do not read `~/.claude/skills/` | Commit the skill under `.claude/skills/` in the repo |
 | Claude keeps ignoring a `CLAUDE.md` rule | File is too long, vague, or needs deterministic enforcement | Trim with `/doctor prompt-audit` or move the rule to a hook or `permissions.deny` |
+
+## Support claude-ready
+
+claude-ready is free and MIT-licensed. Sponsorships fund the time to keep `/claude-ready` in step with new Claude Code releases, test its templates, rules and hooks on real repositories, and fix bugs.
+
+- **Individuals:** [Sponsor on GitHub](https://github.com/sponsors/shifulegend) (monthly or one-time)
+- **Teams & Companies:** Logo placement and maintenance sponsorship tiers are available on [GitHub Sponsors](https://github.com/sponsors/shifulegend).
 
 ## Contributing and license
 
