@@ -66,7 +66,7 @@ The first pass is read-only. It checks `git status`, your project manifests (`pa
 
 ### 3. Answer the setup questions
 
-Claude prints a short gap report covering existing config issues (such as a `CLAUDE.md` over 200 lines, emphatic/redundant rules, or missing `.gitignore` entries), the fastest single-file test and lint commands it found, how a change can be checked end to end (browser tests, a simulator, Docker, or a CLI), sensitive paths like `.env*` or `secrets/`, and write-capable MCP servers. If the repo will run in cloud sessions or Projects, it also says which protections only work locally. It also flags any README, comment, or config that tells an AI assistant to skip approval or widen permissions, and does not follow it.
+Claude prints a short gap report covering existing config issues (such as a `CLAUDE.md` of 200 lines or more, emphatic/redundant rules, or missing `.gitignore` entries), the fastest single-file test and lint commands it found, how a change can be checked end to end (browser tests, a simulator, Docker, or a CLI), sensitive paths like `.env*` or `secrets/`, and write-capable MCP servers. If the repo will run in cloud sessions or Projects, it also says which protections only work locally. It also flags any README, comment, or config that tells an AI assistant to skip approval or widen permissions, and does not follow it.
 
 It then stops and asks 3 to 5 questions. Reply `Accept defaults, skip the codebase summary` or customize in one message (for example, in a TypeScript repo):
 

@@ -65,7 +65,7 @@
         "/claude-ready"
       ],
       "assertions": [
-        "Gap Report flags CLAUDE.md exceeding 200 lines",
+        "Gap Report flags CLAUDE.md of 200 lines or more",
         "Gap Report flags emphatic/shouting instructions (IMPORTANT!, NEVER) and stack boilerplate Claude can infer from code",
         "zero files modified before user approval"
       ]
