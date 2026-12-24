@@ -205,6 +205,32 @@ for md_rel in ["README.md", "CONTRIBUTING.md", "SECURITY.md", "playbooks/cheatsh
         if not (md_path.parent / target_no_frag).exists():
             errors.append(f"Broken relative link in {md_rel}: [{label}]({target})")
 
+# Docs hygiene: no em dashes, slash commands only from the checked list, no "free" claim for auto mode
+DOC_FILES = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "playbooks/cheatsheet.md",
+             "skills/claude-ready/SKILL.md", "templates/CLAUDE.md"] + \
+            [str(p.relative_to(root)) for p in sorted((root / "templates/docs").glob("*.md"))]
+# Built-in commands confirmed in the Claude Code commands reference (checked 24 Dec 2026).
+KNOWN_COMMANDS = {
+    "auto-mode-setup", "autofix-pr", "claude-ready", "code-review", "context", "doctor",
+    "init", "install-github-app", "loop", "mcp", "permissions", "remote-control", "run",
+    "run-skill-generator", "sandbox", "schedule", "ship", "simplify", "skills", "steward",
+    "teleport", "terminal-setup", "theme", "tp", "tui", "verify", "voice",
+}
+for doc_rel in DOC_FILES:
+    doc = root / doc_rel
+    if not doc.is_file():
+        continue
+    text = doc.read_text(encoding="utf-8")
+    if "\u2014" in text:
+        errors.append(f"{doc_rel} contains an em dash; use a comma, colon, or new sentence")
+    for cmd in re.findall(r"`/([a-z][a-z0-9-]*)", text):
+        if cmd not in KNOWN_COMMANDS:
+            errors.append(f"{doc_rel} mentions /{cmd}, which is not in the checked command list (scripts/validate.sh KNOWN_COMMANDS)")
+    for line in text.splitlines():
+        low = line.lower()
+        if "auto mode" in low and re.search(r"\bfree\b", low):
+            errors.append(f"{doc_rel} calls auto mode free; the docs only say it is available on all plans")
+
 if errors:
     for e in errors:
         print(f"[FAIL] {e}", file=sys.stderr)

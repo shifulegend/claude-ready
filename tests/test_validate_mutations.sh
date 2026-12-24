@@ -69,4 +69,15 @@ p = pathlib.Path('evals/evals.json'); p.write_text(p.read_text()[:-5])"
 mutate "missing required file" "Missing required file" "$T
 pathlib.Path('SECURITY.md').unlink()"
 
+mutate "em dash in docs" "contains an em dash" "$T
+p = pathlib.Path('playbooks/cheatsheet.md'); p.write_text(p.read_text() + '\nA line \u2014 with a dash.\n')"
+mutate "unchecked slash command in docs" "not in the checked command list" "$T
+p = pathlib.Path('README.md'); p.write_text(p.read_text() + '\nRun \x60/made-up-command\x60 now.\n')"
+mutate "auto mode called free" "calls auto mode free" "$T
+p = pathlib.Path('SECURITY.md'); p.write_text(p.read_text() + '\nAuto mode is free on every plan.\n')"
+mutate "principles starter too long" "starters must stay at or under 40" "$T
+p = pathlib.Path('templates/docs/DESIGN.md'); p.write_text(p.read_text() + '- x\n' * 40)"
+mutate "missing principles starter" "Missing required file: templates/docs/SECURITY.md" "$T
+pathlib.Path('templates/docs/SECURITY.md').unlink()"
+
 finish "validator mutation tests"
