@@ -8,7 +8,8 @@ Keep changes small, practical, and easy to verify.
 * Keep `templates/CLAUDE.md` under 200 lines.
 * Never add wildcarded execution wrappers (`Bash(npx *)`, `Bash(devbox run *)`, `Bash(docker exec *)`) to any `settings*.json` template.
 * Always include `Read(./.env)` and `Edit(./.env)` in `permissions.deny` in every settings template.
-* Do not add custom skills for workflows Claude Code already bundles (`/init`, `/doctor`, `/verify`, `/code-review`, `/ship`).
+* Do not add custom skills for workflows Claude Code already bundles (`/init`, `/doctor`, `/verify`, `/run-skill-generator`, `/code-review`, `/ship`, `/steward`, `/loop`, `/schedule`).
+* Docs may only mention slash commands listed in `KNOWN_COMMANDS` in `scripts/validate.sh`. Check a new command against the Claude Code docs, then add it there.
 
 ## Before opening a pull request
 
