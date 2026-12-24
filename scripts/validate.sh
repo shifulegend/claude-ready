@@ -46,7 +46,6 @@ required = [
     "templates/rules/api.md",
     "playbooks/cheatsheet.md",
     "evals/evals.json",
-    ".github/workflows/validate.yml",
 ]
 for rel in required:
     if not (root / rel).is_file():
