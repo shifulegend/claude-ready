@@ -73,6 +73,14 @@ for p in json_files:
         errors.append(f"Invalid JSON in {rel}: {exc}")
         continue
 
+    if p.name == "evals.json":
+        ids = [e.get("id") for e in data.get("evals", [])]
+        if not ids or len(ids) != len(set(ids)):
+            errors.append("evals/evals.json ids must be present and unique")
+        for e in data.get("evals", []):
+            if not e.get("turns") or not e.get("assertions"):
+                errors.append(f"evals/evals.json entry '{e.get('id')}' needs turns and assertions")
+
     if p in settings_files:
         if "autoMode" in data:
             errors.append(f"{rel} must not set top-level 'autoMode' (ignored by Claude Code in project settings)")
@@ -88,12 +96,14 @@ for p in json_files:
             if re.match(r"^Bash\([^)]*\*\s+[^)]+\)$", rule):
                 errors.append(f"Wildcard before subcommand in {rel}: {rule}")
         deny = perms.get("deny", [])
-        for must_deny in (
-            "Read(./.env)", "Read(./.env.local)",
-            "Edit(./.env)", "Edit(./.env.local)",
-        ):
+        env_names = (".env", ".env.local", ".env.development", ".env.production", ".env.staging", ".env.test")
+        must_denies = [f"{tool}({prefix}{name})" for tool in ("Read", "Edit") for prefix in ("./", "**/") for name in env_names]
+        must_denies += ["Read(./secrets/**)", "Edit(./secrets/**)"]
+        for must_deny in must_denies:
             if must_deny not in deny:
                 errors.append(f"{rel} must deny {must_deny}")
+        if "Bash(git push *)" not in perms.get("ask", []):
+            errors.append(f"{rel} must ask before Bash(git push *)")
         for rule in deny:
             if rule.startswith("Write("):
                 errors.append(f"{rel} contains no-op Write() rule '{rule}' (use Edit() which covers Edit, Write, and NotebookEdit)")
@@ -123,8 +133,9 @@ for p in json_files:
                         if event == "Stop":
                             if "stop_hook_active" not in cmd:
                                 errors.append(f"Stop hook in {rel} must guard against stop_hook_active")
-                            if "git diff --quiet" not in cmd:
-                                errors.append(f"Stop hook in {rel} must skip when working tree is clean")
+                            for needed in ("git diff --quiet", "git diff --cached --quiet", "ls-files --others"):
+                                if needed not in cmd:
+                                    errors.append(f"Stop hook in {rel} must skip when working tree is clean (missing '{needed}')")
 
 # Validate SKILL.md frontmatter & size
 skill_path = root / "skills/claude-ready/SKILL.md"

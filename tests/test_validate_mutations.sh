@@ -80,4 +80,15 @@ p = pathlib.Path('templates/docs/DESIGN.md'); p.write_text(p.read_text() + '- x\
 mutate "missing principles starter" "Missing required file: templates/docs/SECURITY.md" "$T
 pathlib.Path('templates/docs/SECURITY.md').unlink()"
 
+mutate "dropped production env deny" "must deny Read(**/.env.production)" "$J
+edit('templates/settings.json', lambda d: d['permissions']['deny'].remove('Read(**/.env.production)'))"
+mutate "push no longer asks" "must ask before Bash(git push *)" "$J
+edit('templates/settings.json', lambda d: d['permissions']['ask'].remove('Bash(git push *)'))"
+mutate "stop hook ignores staged changes" "missing 'git diff --cached --quiet'" "$T
+sub('templates/settings.json', 'git diff --cached --quiet && ', '')"
+mutate "duplicate eval ids" "ids must be present and unique" "$J
+edit('evals/evals.json', lambda d: d['evals'][1].__setitem__('id', d['evals'][0]['id']))"
+mutate "eval without assertions" "needs turns and assertions" "$J
+edit('evals/evals.json', lambda d: d['evals'][0].__setitem__('assertions', []))"
+
 finish "validator mutation tests"
