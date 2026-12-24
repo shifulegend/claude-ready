@@ -1,6 +1,6 @@
 # Claude Code Cheat Sheet
 
-Quick reference for terminal shortcuts, built-in modes, plain-English prompts, headless `claude -p` scripts, cloud sessions and Projects, scheduled tasks, and review.
+Quick reference for terminal shortcuts, built-in commands, plain-English prompts, headless `claude -p` scripts, cloud sessions and Projects, scheduled tasks, and review.
 
 Commands below were checked against the Claude Code docs on 24 Dec 2026. Features marked beta or preview change often, and some need a particular plan.
 
@@ -20,7 +20,7 @@ Run once inside any Claude Code session:
 
 | Key / Command | Action |
 | --- | --- |
-| `Shift+Tab` | Cycle permission modes (from `auto`: `default`, then `acceptEdits`, then `plan`) |
+| `Shift+Tab` | Cycle permission modes (`auto`, `default`, `acceptEdits`, `plan`; the order and the modes offered depend on your version and settings) |
 | `!` | Run a bash command locally and inject its output into context |
 | `@` | Add a file or folder directly into your prompt |
 | `Esc` (once) | Stop Claude safely mid-action so you can redirect it |
@@ -37,7 +37,7 @@ Run once inside any Claude Code session:
 
 ## Plain-English Prompt Patterns
 
-* Outcome + exit criteria (default for modern models in Auto Mode): `"Implement [change]. Guardrails: [constraints]. Run [verification command], show raw output, and iterate until green."`
+* Outcome + exit criteria (a good default for modern models): `"Implement [change]. Guardrails: [constraints]. Run [verification command], show raw output, and iterate until green."`
 * Coworker brief, not a step list: state the goal, the scope, where the evidence lives, how thorough to be, how often, and how you will know it is done. Example: instead of scripting "run every test 5 times, write a results file, then ask me", say `"Find and fix the root causes of our flaky tests using CI history. Be exhaustive, open one PR per root cause, and do this weekly."` High level is not vague: keep guardrails and off-limits paths explicit.
 * Measurable optimisation: `"Get p90 CI time under [target]. Profile first, change one thing at a time, show before and after numbers, and add a check so it does not regress."` Pair it with a verify step, and watch for a metric being gamed (for example, skipping tests to make CI faster).
 * Explainer: `"Make an interactive explainer of how [system] works: main parts, data flow, key decisions and tradeoffs. Then answer my follow-up questions."` For a review, ask what changed, what could break, and what to review first. Fluent explanations can be wrong, so check claims against the code and the diff.
@@ -69,9 +69,9 @@ git status | claude -p "Flag risky uncommitted changes" \
 
 ## Projects, Cloud Sessions, and Tag
 
-* **Projects (public beta, Pro, Max, Ultra, Team, Enterprise):** one conversation that runs a stream of related tasks as parallel cloud threads, which come back to you only when blocked. Start one from the Projects item at claude.ai/code or in the desktop app's Code tab. On individual plans it is rolling out with a waitlist; on Team and Enterprise an Owner turns it on. It needs code on github.com with push access and the Claude GitHub App installed. A project uses your plan faster than one session.
+* **Projects (availability depends on your plan and admin; check the Projects item at claude.ai/code):** one conversation that runs a stream of related tasks as parallel cloud threads, which come back to you only when blocked. Start one from the Projects item at claude.ai/code or in the desktop app's Code tab. Where it is offered, an organization Owner may need to turn it on. It needs code on github.com with push access and the Claude GitHub App installed. A project uses your plan faster than one session.
 * **Cloud sessions:** `claude --cloud "<task>"` starts one from the terminal (`--remote` is the old name), and `claude --teleport` or `/tp` pulls one back. The cloud clones your GitHub remote, so push first. Sessions keep running with your laptop closed, which removes the local pain points: keeping the laptop open, juggling checkouts and stale worktrees, and parallel builds crashing the machine. Keep local sessions for jobs tied to your machine.
-* **Tag (Claude Tag in Slack):** Team and Enterprise only, set up by an admin. Not available on individual plans.
+* **Tag (Claude Tag in Slack):** set up by a workspace admin. Availability depends on your plan; check with your admin.
 
 What cloud threads, cloud sessions, and scheduled tasks load from the repo:
 
@@ -95,7 +95,7 @@ claude -w fix-billing
 ```
 
 * A gitignored `CLAUDE.local.md` only exists in the worktree where you created it. To share personal notes across worktrees, import a home-directory file (`@~/.claude/my-project-notes.md`).
-* The older style of five terminal tabs, each with its own checkout, still works, but Projects and cloud sessions replace it for long or parallel work.
+* The older style of five terminal tabs, each with its own checkout, still works, but Projects and cloud sessions are often a better fit for long or parallel work.
 
 ## Scheduled Tasks (formerly Routines)
 
@@ -117,7 +117,7 @@ Write each prompt so it stands alone: scope, evidence, done check, and "open a P
 
 1. `/code-review <effort>` in your session before you push (`low` for a quick pass).
 2. `/ship` to open the PR, review it, and watch checks and comments; `/steward` to watch a PR that is already open. Both run locally (Claude Code v2.1.333+ for GitHub) and count toward your usage. `/ship` can push even when `Bash(git push *)` is an ask rule; only a deny rule stops it.
-3. Claude Ship for a whole organization (Team and Enterprise): Code Review on every PR (generally available), plus PR Steward and Claude Approvals (public beta). An admin sets it up, and each agent is billed to the organization through usage credits, separate from plan usage.
+3. Claude Ship for a whole organization: Code Review on every PR, plus PR Steward and Claude Approvals. An admin sets it up. Availability, tiers, and billing vary, so ask your admin before relying on it.
 
 Automated review is a strong first pass, not a sign-off. A person still checks risky or high-stakes changes and does the merge.
 
@@ -143,7 +143,7 @@ How the advice from the Claude Code team moved between January and December 2026
 | January 2026 | December 2026 |
 | --- | --- |
 | Five terminal tabs, each with its own checkout | A few Projects, each with one big task; Tag in Slack for the rest; local CLI only for machine-tied jobs |
-| Plan mode first, then auto-accept edits | Auto mode for everything, with `/permissions` to correct wrong blocks; plan when the work is risky |
+| Plan mode first, then auto-accept edits | Auto mode in repos you trust, with `/permissions` to correct wrong blocks; default or plan mode in repos you do not control, and plan when the work is risky |
 | Custom slash commands and checker subagents | Built-in skills (`/verify`, `/code-review`, `/ship`) and orchestrated threads |
 | Long tasks in a background agent | Cloud sessions and scheduled tasks |
 | Verify your work | Still the most important habit: a `verify` skill per surface |

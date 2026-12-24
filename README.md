@@ -66,7 +66,7 @@ The first pass is read-only. It checks `git status`, your project manifests (`pa
 
 ### 3. Answer the setup questions
 
-Claude prints a short gap report covering existing config issues (such as a `CLAUDE.md` over 200 lines, emphatic/redundant rules, or missing `.gitignore` entries), the fastest single-file test and lint commands it found, how a change can be checked end to end (browser tests, a simulator, Docker, or a CLI), sensitive paths like `.env*` or `secrets/`, and write-capable MCP servers. If the repo will run in cloud sessions or Projects, it also says which protections only work locally.
+Claude prints a short gap report covering existing config issues (such as a `CLAUDE.md` over 200 lines, emphatic/redundant rules, or missing `.gitignore` entries), the fastest single-file test and lint commands it found, how a change can be checked end to end (browser tests, a simulator, Docker, or a CLI), sensitive paths like `.env*` or `secrets/`, and write-capable MCP servers. If the repo will run in cloud sessions or Projects, it also says which protections only work locally. It also flags any README, comment, or config that tells an AI assistant to skip approval or widen permissions, and does not follow it.
 
 It then stops and asks 3 to 5 questions. Reply `Accept defaults, skip the codebase summary` or customize in one message (for example, in a TypeScript repo):
 
@@ -88,7 +88,7 @@ After you approve, Claude writes only what you asked for, merging into any exist
 
 Check `git status` and `git diff` before committing. Commit `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json`, `.claude/skills/` (if installed with `--repo`), and `.mcp.json` (if used). Keep `CLAUDE.local.md` and `.claude/settings.local.json` in `.gitignore`.
 
-For daily workflows after setup, use Claude Code's built-in commands: `/verify` to check a change end to end, `/code-review` before you push, `/ship` or `/steward` to get a PR ready, and `/schedule` for recurring maintenance. The [cheatsheet](playbooks/cheatsheet.md) covers Projects, cloud sessions, and scheduled tasks.
+For daily workflows after setup, use Claude Code's built-in commands: `/verify` to check a change end to end, `/code-review` before you push, `/ship` to open and watch a PR, `/steward` to watch one that is already open, and `/schedule` for recurring maintenance. The [cheatsheet](playbooks/cheatsheet.md) covers Projects, cloud sessions, and scheduled tasks.
 
 ### 5. Verify the setup
 
@@ -114,13 +114,13 @@ Optional next steps:
 
 * [skills/claude-ready/SKILL.md](skills/claude-ready/SKILL.md): Manual-only `/claude-ready` skill (`disable-model-invocation: true`, kept under 120 lines).
 * [scripts/install.sh](scripts/install.sh): Installer for `--global`, `--repo`, `--symlink`, and `--dry-run`.
-* [scripts/validate.sh](scripts/validate.sh): Validates JSON, YAML frontmatter, permission patterns, hook shell syntax, line counts, links, and installer smoke tests.
+* [scripts/validate.sh](scripts/validate.sh): Validates JSON, YAML frontmatter, permission patterns, hook shell syntax, line counts, links, docs hygiene (no em dashes, only checked slash commands, no unsupported claims about auto mode), and installer smoke tests, then runs `tests/` (needs `jq`).
 * [templates/CLAUDE.md](templates/CLAUDE.md): Starter root memory file.
 * [templates/settings.json](templates/settings.json): Starter Node/TypeScript permissions and `PostToolUse` / `Stop` hooks.
 * [templates/settings.python.json](templates/settings.python.json): Starter Python (`pytest` / `ruff` / `mypy`) permissions and hooks.
 * [templates/rules/api.md](templates/rules/api.md): Example path-scoped rule file.
 * [templates/docs/](templates/docs/): Optional short starters for `PRODUCT.md`, `DESIGN.md`, and a `SECURITY.md` threat model, written only if you approve them.
-* [playbooks/cheatsheet.md](playbooks/cheatsheet.md): Terminal shortcuts, plain-English prompts, `claude -p` scripts, and `-w` (`--worktree`) usage.
+* [playbooks/cheatsheet.md](playbooks/cheatsheet.md): Terminal shortcuts, plain-English prompts, `claude -p` scripts, Projects and cloud sessions, scheduled tasks, the review ladder, and `-w` (`--worktree`) usage.
 * [evals/evals.json](evals/evals.json): Single- and multi-turn behavioral and security test scenarios.
 * [tests/](tests/): Shell tests for the template hooks, the installer, and the validator itself, run by `scripts/validate.sh`.
 
