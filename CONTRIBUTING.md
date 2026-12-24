@@ -18,4 +18,6 @@ Run the validator locally:
 bash scripts/validate.sh
 ```
 
+It also runs the shell tests in `tests/`. If you change a template hook, `install.sh`, or a validator rule, add or update a test there.
+
 If you change `SKILL.md` behavior, update `evals/evals.json` and test `/claude-ready` against at least one real repo.
