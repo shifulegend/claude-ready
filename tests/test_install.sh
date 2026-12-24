@@ -53,4 +53,17 @@ expect_code 1 "--repo refuses to copy over a symlinked install" "$INSTALL" --rep
 C="$TMP/copied repo"; mkdir -p "$C"; "$INSTALL" --repo "$C" >/dev/null
 expect_code 1 "--symlink refuses to replace a copied install" "$INSTALL" --symlink "$C"
 
+echo "hostile repo layout"
+V="$TMP/victim"; mkdir -p "$V"
+H1="$TMP/hostile one"; mkdir -p "$H1"; ln -s "$V" "$H1/.claude"
+expect_code 1 "--repo refuses a symlinked .claude" "$INSTALL" --repo "$H1"
+expect_code 1 "--symlink refuses a symlinked .claude" "$INSTALL" --symlink "$H1"
+H2="$TMP/hostile two"; mkdir -p "$H2/.claude"; ln -s "$V" "$H2/.claude/skills"
+expect_code 1 "--repo refuses a symlinked .claude/skills" "$INSTALL" --repo "$H2"
+expect_code 1 "--symlink refuses a symlinked .claude/skills" "$INSTALL" --symlink "$H2"
+if [[ -z "$(ls -A "$V")" ]]; then pass "nothing written outside the repo"; else fail "nothing written outside the repo"; fi
+expect_code 1 "--repo refuses the filesystem root" "$INSTALL" --repo /
+expect_code 1 "--repo rejects an option as its path" "$INSTALL" --repo --dry-run
+expect_code 1 "--symlink rejects an option as its path" "$INSTALL" --symlink --dry-run
+
 finish "installer tests"

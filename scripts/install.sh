@@ -44,6 +44,10 @@ while [[ $# -gt 0 ]]; do
         echo "Error: --repo requires a directory path" >&2
         exit 1
       fi
+      if [[ "$2" == --* ]]; then
+        echo "Error: --repo requires a directory path, got option $2" >&2
+        exit 1
+      fi
       set_mode "repo"
       TARGET_REPO="$2"
       shift 2
@@ -51,6 +55,10 @@ while [[ $# -gt 0 ]]; do
     --symlink)
       if [[ $# -lt 2 ]]; then
         echo "Error: --symlink requires a directory path" >&2
+        exit 1
+      fi
+      if [[ "$2" == --* ]]; then
+        echo "Error: --symlink requires a directory path, got option $2" >&2
         exit 1
       fi
       set_mode "symlink"
@@ -102,6 +110,23 @@ check_no_symlink_target() {
   fi
 }
 
+# A cloned repo can ship a .claude or .claude/skills symlink that points
+# outside the repo. Refuse to write through one, and refuse a bare "/".
+check_repo_target() {
+  local base="${TARGET_REPO%/}"
+  if [[ -z "$base" ]]; then
+    echo "Error: refusing to install into the filesystem root" >&2
+    exit 1
+  fi
+  local p
+  for p in "${base}/.claude" "${base}/.claude/skills"; do
+    if [[ -L "$p" ]]; then
+      echo "Error: $p is a symlink; remove it before installing" >&2
+      exit 1
+    fi
+  done
+}
+
 case "$MODE" in
   global)
     if [[ -z "${HOME:-}" ]]; then
@@ -121,6 +146,7 @@ case "$MODE" in
       echo "Error: target repo directory does not exist: $TARGET_REPO" >&2
       exit 1
     fi
+    check_repo_target
     DEST_DIR="${TARGET_REPO%/}/.claude/skills/claude-ready"
     check_no_symlink_target "$DEST_DIR"
     run_cmd mkdir -p -- "$DEST_DIR"
@@ -134,6 +160,7 @@ case "$MODE" in
       echo "Error: target repo directory does not exist: $TARGET_REPO" >&2
       exit 1
     fi
+    check_repo_target
     DEST_PARENT="${TARGET_REPO%/}/.claude/skills"
     DEST_LINK="${DEST_PARENT}/claude-ready"
     if [[ -e "$DEST_LINK" && ! -L "$DEST_LINK" ]]; then
