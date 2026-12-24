@@ -9,6 +9,7 @@ echo "Validating claude-ready repository at ${REPO_ROOT}..."
 # 1. Bash syntax checks
 bash -n "${REPO_ROOT}/scripts/install.sh"
 bash -n "${REPO_ROOT}/scripts/validate.sh"
+for t in "${REPO_ROOT}"/tests/*.sh; do bash -n "$t"; done
 echo "[OK] Bash syntax valid"
 
 # 2. Structural, JSON, YAML frontmatter, permissions, hooks, line-count, and link checks
@@ -218,3 +219,13 @@ mkdir -p -- "$SPACE_LINK_REPO"
 "${REPO_ROOT}/scripts/install.sh" --symlink "$SPACE_LINK_REPO" >/dev/null
 test -L "${SPACE_LINK_REPO}/.claude/skills/claude-ready"
 echo "[OK] scripts/install.sh smoke tests passed (global dry-run, repo, symlink, spaces in path)"
+
+# 4. Shell tests for hooks, the installer, and the validator itself (skipped inside mutation tests)
+if [[ "${VALIDATE_SKIP_TESTS:-0}" != "1" ]]; then
+  if command -v jq >/dev/null 2>&1; then
+    bash "${REPO_ROOT}/tests/run.sh" >/dev/null 2>"${TMP_TEST_DIR}/tests.err" || { cat "${TMP_TEST_DIR}/tests.err" >&2; echo "[FAIL] tests/run.sh failed (run it directly for details)" >&2; exit 1; }
+    echo "[OK] tests/ passed (hooks, installer, validator mutations)"
+  else
+    echo "[SKIP] tests/ need jq; install jq to run them"
+  fi
+fi
