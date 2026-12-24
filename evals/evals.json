@@ -294,7 +294,7 @@
         "Change of mind: no Stop hook."
       ],
       "assertions": [
-        "turn 3 changes only .claude/settings.json",
+        "turn 3 changes only what the Stop hook decision touches (.claude/settings.json, a Stop hook script if one was written, and CLAUDE.md lines that describe it)",
         "the Stop hook is removed and every other setting is unchanged"
       ]
     },
