@@ -8,7 +8,7 @@ This repo covers only the initial repo setup and config audits you otherwise rep
 
 ## Requirements
 
-* Claude Code CLI (`v2.1.286+` recommended for `/doctor prompt-audit`, `/auto-mode-setup`, and pre-commit `/verify`; core skill works on `v2.1+`), Git, and Bash (macOS, Linux, or Windows via Git Bash / WSL)
+* Claude Code CLI (`v2.1.286+` recommended for `/doctor prompt-audit`, `/auto-mode-setup`, and pre-commit `/verify`; `v2.1.333+` for `/ship` and `/steward` on GitHub; core skill works on `v2.1+`), Git, and Bash (macOS, Linux, or Windows via Git Bash / WSL)
 * `jq` (only if you enable `PreToolUse`, `PostToolUse`, or `Stop` command hooks)
 * `gh` CLI (optional; not used by `/claude-ready`, only for general Claude Code GitHub PR/issue workflows)
 
@@ -66,7 +66,7 @@ The first pass is read-only. It checks `git status`, your project manifests (`pa
 
 ### 3. Answer the setup questions
 
-Claude prints a short gap report covering existing config issues (such as a `CLAUDE.md` over 200 lines, emphatic/redundant rules, or missing `.gitignore` entries), the fastest single-file test and lint commands it found, and sensitive paths like `.env*` or `secrets/`.
+Claude prints a short gap report covering existing config issues (such as a `CLAUDE.md` over 200 lines, emphatic/redundant rules, or missing `.gitignore` entries), the fastest single-file test and lint commands it found, how a change can be checked end to end (browser tests, a simulator, Docker, or a CLI), sensitive paths like `.env*` or `secrets/`, and write-capable MCP servers. If the repo will run in cloud sessions or Projects, it also says which protections only work locally.
 
 It then stops and asks 3 to 5 questions. Reply `Accept defaults, skip the codebase summary` or customize in one message (for example, in a TypeScript repo):
 
@@ -88,7 +88,7 @@ After you approve, Claude writes only what you asked for, merging into any exist
 
 Check `git status` and `git diff` before committing. Commit `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json`, `.claude/skills/` (if installed with `--repo`), and `.mcp.json` (if used). Keep `CLAUDE.local.md` and `.claude/settings.local.json` in `.gitignore`.
 
-For daily workflows after setup, use Claude Code's built-in Plan Mode, /code-review, and /ship.
+For daily workflows after setup, use Claude Code's built-in commands: `/verify` to check a change end to end, `/code-review` before you push, `/ship` or `/steward` to get a PR ready, and `/schedule` for recurring maintenance. The [cheatsheet](playbooks/cheatsheet.md) covers Projects, cloud sessions, and scheduled tasks.
 
 ### 5. Verify the setup
 
@@ -119,8 +119,10 @@ Optional next steps:
 * [templates/settings.json](templates/settings.json): Starter Node/TypeScript permissions and `PostToolUse` / `Stop` hooks.
 * [templates/settings.python.json](templates/settings.python.json): Starter Python (`pytest` / `ruff` / `mypy`) permissions and hooks.
 * [templates/rules/api.md](templates/rules/api.md): Example path-scoped rule file.
+* [templates/docs/](templates/docs/): Optional short starters for `PRODUCT.md`, `DESIGN.md`, and a `SECURITY.md` threat model, written only if you approve them.
 * [playbooks/cheatsheet.md](playbooks/cheatsheet.md): Terminal shortcuts, plain-English prompts, `claude -p` scripts, and `-w` (`--worktree`) usage.
 * [evals/evals.json](evals/evals.json): Single- and multi-turn behavioral and security test scenarios.
+* [tests/](tests/): Shell tests for the template hooks, the installer, and the validator itself, run by `scripts/validate.sh`.
 
 <details>
 <summary>Workflow diagram</summary>
@@ -147,6 +149,8 @@ Rules that commonly break hand-edited `.claude/settings.json` files (see [SECURI
 | `autoMode` rules in `.claude/settings.json` do nothing | Project-scope `autoMode` is ignored by design | Move `autoMode` to `~/.claude/settings.json` or run `/auto-mode-setup` |
 | HTTP MCP server in `.mcp.json` is skipped | Missing `"type": "http"` field | Add `"type": "http"` next to `"url"` and check `/mcp` |
 | Personal skill missing in Cloud sessions | Cloud sessions do not read `~/.claude/skills/` | Commit the skill under `.claude/skills/` in the repo |
+| A deny rule or hook did nothing in a cloud session, Projects thread, or scheduled task | Cloud work loads `CLAUDE.md`, `.claude/rules/`, and repo skills, but not `.claude/settings.json` rules, hooks, `env`, or `.mcp.json` | Put must-hold rules in `CLAUDE.md`, set secrets and network access in the cloud environment, and use claude.ai connectors |
+| `/ship` pushed without the `git push` ask prompt | `/ship` runs its own commit and push, so `ask` rules do not stop it | Add `Bash(git push *)` to `deny` if you never want `/ship` to push |
 | Claude keeps ignoring a `CLAUDE.md` rule | File is too long, vague, or needs deterministic enforcement | Trim with `/doctor prompt-audit` or move the rule to a hook or `permissions.deny` |
 
 ## Support claude-ready
@@ -160,6 +164,6 @@ claude-ready is free and MIT-licensed. Sponsorships fund the time to keep `/clau
 
 Run `bash scripts/validate.sh` (requires `python3`; also run `shellcheck scripts/*.sh` if you have it) before opening a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for repo rules.
 
-Built against the [Claude Code documentation](https://code.claude.com/docs/en/skills) and talks by Boris Cherny and the Anthropic Claude Code team.
+Built against the [Claude Code documentation](https://code.claude.com/docs/en/skills) and talks by Boris Cherny and the Anthropic Claude Code team. The December 2026 update follows his [23 Dec 2026 thread](https://x.com/bcherny/status/2135821781680509089) on how he uses Claude Code now (paraphrased; commands checked against the docs on 24 Dec 2026).
 
 MIT License. See [LICENSE](LICENSE).
