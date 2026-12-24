@@ -158,7 +158,7 @@ claude-ready is free and MIT-licensed. Sponsorships fund the time to keep `/clau
 
 ## Contributing and license
 
-Run `bash scripts/validate.sh` (requires `python3`; CI also runs `shellcheck`) before opening a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for repo rules.
+Run `bash scripts/validate.sh` (requires `python3`; also run `shellcheck scripts/*.sh` if you have it) before opening a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for repo rules.
 
 Built against the [Claude Code documentation](https://code.claude.com/docs/en/skills) and talks by Boris Cherny and the Anthropic Claude Code team.
 
