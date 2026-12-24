@@ -45,6 +45,9 @@ required = [
     "templates/settings.json",
     "templates/settings.python.json",
     "templates/rules/api.md",
+    "templates/docs/PRODUCT.md",
+    "templates/docs/DESIGN.md",
+    "templates/docs/SECURITY.md",
     "playbooks/cheatsheet.md",
     "evals/evals.json",
 ]
@@ -154,6 +157,12 @@ if skill_path.is_file():
                 errors.append("SKILL.md must set disable-model-invocation: true")
         except ValueError:
             errors.append("SKILL.md frontmatter missing closing '---'")
+
+# Validate optional principles templates stay short starters
+for doc in sorted((root / "templates/docs").glob("*.md")):
+    n = len(doc.read_text(encoding="utf-8").splitlines())
+    if n > 40:
+        errors.append(f"{doc.relative_to(root)} has {n} lines (starters must stay at or under 40)")
 
 # Validate templates/CLAUDE.md line count
 if claude_md.is_file():
