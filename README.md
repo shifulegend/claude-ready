@@ -1,8 +1,12 @@
 # claude-ready
 
-[![Sponsor](https://img.shields.io/github/sponsors/shifulegend?label=Sponsor&logo=github&color=ea4aaa)](https://github.com/sponsors/shifulegend)
-
 One manual Claude Code skill (`/claude-ready`) that audits a repository and sets up a lean `CLAUDE.md`, path-scoped `.claude/rules/`, and `.claude/settings.json` permissions and hooks.
+
+[![Claude Code](https://img.shields.io/badge/Claude_Code-v2.1%2B-D97757?logo=claude&logoColor=white)](https://github.com/shifulegend/claude-ready#requirements)
+[![GitHub stars](https://img.shields.io/github/stars/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready)
+[![Last commit](https://img.shields.io/github/last-commit/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready/commits)
+[![License: MIT](https://img.shields.io/github/license/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready/blob/main/LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=github&logoColor=white)](https://github.com/sponsors/shifulegend)
 
 This repo covers only the initial repo setup and config audits you otherwise repeat on every project, without duplicating workflows Claude Code already handles.
 
