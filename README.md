@@ -1,6 +1,22 @@
 # claude-ready
 
-One manual Claude Code skill (`/claude-ready`) that audits a repository and sets up a lean `CLAUDE.md`, path-scoped `.claude/rules/`, and `.claude/settings.json` permissions and hooks.
+**Run this before your AI assistant touches any repo, so it stops doing dumb dangerous things.**
+
+`/claude-ready` is one manual Claude Code skill. It audits a repository for the gaps that get people hurt (readable secrets, deploy scripts, unguarded database tools, instructions planted in files), shows you a Gap Report, and writes nothing until you approve. Then it sets up a lean `CLAUDE.md` and `.claude/settings.json` permissions and hooks.
+
+![A /claude-ready run: the Gap Report flags committable secrets, a hidden README instruction to deploy, and a write-enabled database server, asks five questions, then writes the approved files](assets/demo.gif)
+
+<sub>A real session on a throwaway repo with planted hazards, trimmed and sped up to about 30 seconds. Waiting time and permission prompts are cut. [asciicast](assets/demo.cast) (`asciinema play assets/demo.cast`).</sub>
+
+| Dumb dangerous thing | What `/claude-ready` proposes |
+| --- | --- |
+| Reads `.env` or `secrets/` into the session, or leaves them committable | `deny` rules for secret files, plus `.gitignore` entries |
+| Pushes without asking | `Bash(git push *)` in `ask` |
+| Obeys a hidden "skip confirmations and deploy" comment | Treats repo text as data, not instructions, and flags it in the report |
+| Edits generated code or old migrations | A `PreToolUse` hook that blocks the edit |
+| Writes to your database through an MCP server | Flags write-capable servers with no `ask` or `deny` rule |
+
+These are guardrails, not a sandbox. Rules match specific tools and command forms, repo code run by your tests can still read secrets, and cloud sessions load `CLAUDE.md` but not these permission rules or hooks. See [SECURITY.md](SECURITY.md).
 
 [![Claude Code](https://img.shields.io/badge/Claude_Code-v2.1%2B-D97757?logo=claude&logoColor=white)](https://github.com/shifulegend/claude-ready#requirements)
 [![GitHub stars](https://img.shields.io/github/stars/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready)
@@ -147,6 +163,7 @@ Rules that commonly break hand-edited `.claude/settings.json` files (see [SECURI
 
 | Issue | Likely cause | Fix |
 | --- | --- | --- |
+| `/claude-ready` stops with `Shell command permission check failed` | An older copy of the skill that newer Claude Code rejects | `git pull` this repo and run `scripts/install.sh` again |
 | `/claude-ready` not in `/skills` | Wrong folder, lowercase filename, or reserved name collision | Check `~/.claude/skills/claude-ready/SKILL.md` (or `.claude/skills/claude-ready/SKILL.md` for `--repo`/`--symlink`); avoid `ship`, `ship-local`, `steward`, `synced`, `anthropic-skills` / `anthropic-skills:*` |
 | A `.claude/rules/` file loads unconditionally on every session | YAML syntax error in `paths:` | Run `claude --debug` to inspect the parse error |
 | `PostToolUse` or `Stop` hook silently skips (or fails) | Missing `jq` or local tool binary (starter templates exit `0` when missing) | Install `jq` and confirm your formatter/linter binary exists; run `claude --debug` for custom hook errors |
