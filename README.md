@@ -36,7 +36,7 @@ Inside Claude Code:
 /plugin install repo-config-audit@repo-setup-tools
 ```
 
-The skill is then invoked as `/repo-config-audit:claude-ready`.
+The plugin is named `repo-config-audit` (names starting with `claude-` are reserved for Anthropic); the skill inside it is still `/claude-ready`.
 
 ### Global (all repos on your machine)
 
