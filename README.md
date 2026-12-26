@@ -27,6 +27,17 @@ cd claude-ready
 
 Pick one install scope (add `--dry-run` to preview without writing files):
 
+### Plugin marketplace
+
+Inside Claude Code:
+
+```
+/plugin marketplace add shifulegend/claude-ready
+/plugin install repo-config-audit@repo-setup-tools
+```
+
+The skill is then invoked as `/repo-config-audit:claude-ready`.
+
 ### Global (all repos on your machine)
 
 Best for solo use. Nothing is added to a project until you run `/claude-ready`.

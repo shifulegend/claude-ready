@@ -1,0 +1,26 @@
+{
+  "name": "repo-setup-tools",
+  "owner": {
+    "name": "Yantra",
+    "url": "https://github.com/shifulegend"
+  },
+  "metadata": {
+    "description": "Marketplace for the claude-ready skill."
+  },
+  "plugins": [
+    {
+      "name": "repo-config-audit",
+      "source": "./",
+      "description": "Manual /claude-ready skill that audits a repository and scaffolds lean CLAUDE.md, path-scoped rules, and settings permissions and hooks.",
+      "category": "development",
+      "tags": [
+        "claude-code",
+        "skill",
+        "claude-md",
+        "audit",
+        "hooks"
+      ],
+      "homepage": "https://github.com/shifulegend/claude-ready"
+    }
+  ]
+}
