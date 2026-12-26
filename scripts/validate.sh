@@ -169,6 +169,12 @@ if skill_path.is_file():
         except ValueError:
             errors.append("SKILL.md frontmatter missing closing '---'")
 
+# Claude Code rejects a grouped !`...` command, and then the whole skill fails to load
+if skill_path.is_file():
+    for cmd in re.findall(r"!`([^`]+)`", skill_path.read_text(encoding="utf-8")):
+        if re.search(r"(^|[;&|]\s*)[({]", cmd):
+            errors.append(f"SKILL.md shell command uses a ( ) or {{ }} group, which fails the permission check: {cmd}")
+
 # Validate optional principles templates stay short starters
 for doc in sorted((root / "templates/docs").glob("*.md")):
     n = len(doc.read_text(encoding="utf-8").splitlines())

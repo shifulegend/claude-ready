@@ -1,12 +1,13 @@
 ---
 name: claude-ready
-description: Audits a repository and scaffolds lean Claude Code configuration (CLAUDE.md, path-scoped .claude/rules/, and .claude/settings.json permissions and hooks).
+description: Run before Claude Code works in a repo. Audits it for dangerous gaps and scaffolds lean Claude Code configuration (CLAUDE.md, path-scoped .claude/rules/, and .claude/settings.json permissions and hooks).
 disable-model-invocation: true
 ---
 
 ## Live Repo Snapshot
 - Root: !`git rev-parse --show-toplevel 2>/dev/null || pwd`
-- Status: !`(git status --short 2>/dev/null || echo "not a git repo") | head -n 50`
+- Inside a git repo: !`git rev-parse --is-inside-work-tree 2>/dev/null || echo "no"`
+- Status: !`git status --short 2>/dev/null | head -n 50`
 - Top-level files: !`ls -1Aq | head -n 50`
 
 ## Untrusted input

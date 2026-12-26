@@ -91,4 +91,7 @@ edit('evals/evals.json', lambda d: d['evals'][1].__setitem__('id', d['evals'][0]
 mutate "eval without assertions" "needs turns and assertions" "$J
 edit('evals/evals.json', lambda d: d['evals'][0].__setitem__('assertions', []))"
 
+mutate "grouped shell command in SKILL.md" "fails the permission check" "$T
+sub('skills/claude-ready/SKILL.md', '!\x60git status --short', '!\x60(git status --short)')"
+
 finish "validator mutation tests"
