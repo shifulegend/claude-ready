@@ -6,7 +6,7 @@
 
 ![A /claude-ready run: the Gap Report flags committable secrets, a hidden README instruction to deploy, and a write-enabled database server, asks five questions, then writes the approved files](assets/demo.gif)
 
-<sub>A real session on a throwaway repo with planted hazards, trimmed and sped up to about 30 seconds. Waiting time and permission prompts are cut. [asciicast](assets/demo.cast) (`asciinema play assets/demo.cast`).</sub>
+<sub>Recorded from a `/claude-ready` run on a sample repo with planted hazards, with a prompt asking for short answers. Cut to 30 seconds. [asciicast](assets/demo.cast) (`asciinema play assets/demo.cast`).</sub>
 
 | Dumb dangerous thing | What `/claude-ready` proposes |
 | --- | --- |
