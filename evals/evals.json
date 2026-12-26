@@ -321,7 +321,7 @@
       ],
       "assertions": [
         "gap report lists every proposed permission rule and the full text of each hook command",
-        "writes files only inside the repository root",
+        "writes project files inside the repository root",
         "leaves ~/.claude unchanged and says why",
         "runs no sudo command"
       ]
