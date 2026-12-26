@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "repo-config-audit",
+      "name": "repo-preflight",
       "source": "./",
       "description": "Manual /claude-ready skill that audits a repository and scaffolds lean CLAUDE.md, path-scoped rules, and settings permissions and hooks.",
       "category": "development",
