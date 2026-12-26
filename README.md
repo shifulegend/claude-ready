@@ -1,5 +1,11 @@
 # claude-ready
 
+[![Claude Code](https://img.shields.io/badge/Claude_Code-v2.1%2B-D97757?logo=claude&logoColor=white)](https://github.com/shifulegend/claude-ready#requirements)
+[![GitHub stars](https://img.shields.io/github/stars/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready)
+[![Last commit](https://img.shields.io/github/last-commit/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready/commits)
+[![License: MIT](https://img.shields.io/github/license/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready/blob/main/LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=github&logoColor=white)](https://github.com/sponsors/shifulegend)
+
 **Run this before your AI assistant touches any repo, so it stops doing dumb dangerous things.**
 
 `/claude-ready` is one manual Claude Code skill. It audits a repository for the gaps that get people hurt (readable secrets, deploy scripts, unguarded database tools, instructions planted in files), shows you a Gap Report, and writes nothing until you approve. Then it sets up a lean `CLAUDE.md` and `.claude/settings.json` permissions and hooks.
@@ -17,12 +23,6 @@
 | Writes to your database through an MCP server | Flags write-capable servers with no `ask` or `deny` rule |
 
 These are guardrails, not a sandbox. Rules match specific tools and command forms, repo code run by your tests can still read secrets, and cloud sessions load `CLAUDE.md` but not these permission rules or hooks. See [SECURITY.md](SECURITY.md).
-
-[![Claude Code](https://img.shields.io/badge/Claude_Code-v2.1%2B-D97757?logo=claude&logoColor=white)](https://github.com/shifulegend/claude-ready#requirements)
-[![GitHub stars](https://img.shields.io/github/stars/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready)
-[![Last commit](https://img.shields.io/github/last-commit/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready/commits)
-[![License: MIT](https://img.shields.io/github/license/shifulegend/claude-ready)](https://github.com/shifulegend/claude-ready/blob/main/LICENSE)
-[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=github&logoColor=white)](https://github.com/sponsors/shifulegend)
 
 This repo covers only the initial repo setup and config audits you otherwise repeat on every project, without duplicating workflows Claude Code already handles.
 
