@@ -18,7 +18,7 @@ Audit this repository's Claude Code setup and scaffold ONLY project-specific con
 
 ## Scope
 - Write only files inside the Root above. If Root is the home directory or `/`, stop and ask for a project folder.
-- Stay at project level: run every command as the current user (no `sudo`), and leave system services, startup scripts, shell profiles, and user or operating system settings (such as `~/.claude/`) unchanged.
+- Stay at project level: run every command as the current user (no `sudo`), and leave system services, startup scripts, shell profiles, and user-level and operating system settings unchanged.
 - List every proposed permission rule and the full text of every hook command in the Gap Report. Write only what was listed and approved.
 
 ## Phase 1: Read-Only Discovery (NO edits)
@@ -65,7 +65,7 @@ Write ONLY approved files. For existing `CLAUDE.md`, `.claude/settings.json`, or
 2. Instruct the user to run:
    - `/context all` to verify `CLAUDE.md` loaded and check token footprint.
    - `/doctor prompt-audit` to catch conflicting, outdated, or redundant instructions (re-run after major model upgrades).
-   - `/auto-mode-setup` (optional) to configure trusted repos, buckets, and domains in `~/.claude/settings.json`.
+   - `/auto-mode-setup` (optional) to configure their own trusted repos, buckets, and domains. The user runs it.
    - `/verify` to check a change end to end on the verify surface found in Phase 1; it records `.claude/skills/verify/SKILL.md` (per package in a monorepo). Use `/run-skill-generator` (`.claude/skills/run-<name>/`) when the app needs complex launch steps. Do not write a custom verify skill.
 3. Point to built-in review: `/code-review <effort>` before pushing, then `/ship` or `/steward` (v2.1.333+ on GitHub) to watch a PR. A person still reviews and merges risky changes.
 4. Suggest, but never create, `/schedule` maintenance tasks (dead code, flaky tests, CI time, docs drift) with a self-contained prompt and a branch-plus-PR rule. Every six months, prune `CLAUDE.md`, rules, and hooks and add back only rules for failures that recur.

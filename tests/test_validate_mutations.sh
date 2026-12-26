@@ -94,4 +94,7 @@ edit('evals/evals.json', lambda d: d['evals'][0].__setitem__('assertions', []))"
 mutate "grouped shell command in SKILL.md" "fails the permission check" "$T
 sub('skills/claude-ready/SKILL.md', '!\x60git status --short', '!\x60(git status --short)')"
 
+mutate "home dotfile path in SKILL.md" "under the home directory" "$T
+p = pathlib.Path('skills/claude-ready/SKILL.md'); p.write_text(p.read_text() + 'See ~/.claude/settings.json.\n')"
+
 finish "validator mutation tests"

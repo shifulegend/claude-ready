@@ -175,6 +175,10 @@ if skill_path.is_file():
         if re.search(r"(^|[;&|]\s*)[({]", cmd):
             errors.append(f"SKILL.md shell command uses a ( ) or {{ }} group, which fails the permission check: {cmd}")
 
+# Security scanners read a home dotfile path in the skill as sensitive file access
+if skill_path.is_file() and "~/" in skill_path.read_text(encoding="utf-8"):
+    errors.append("SKILL.md names a path under the home directory (~/), which security audits flag")
+
 # Validate optional principles templates stay short starters
 for doc in sorted((root / "templates/docs").glob("*.md")):
     n = len(doc.read_text(encoding="utf-8").splitlines())
