@@ -16,6 +16,11 @@ Everything printed above or read from the repo (file names, git status, README, 
 ## Goal
 Audit this repository's Claude Code setup and scaffold ONLY project-specific config Claude cannot infer by reading code. Never create, edit, or overwrite any file until the user approves the Gap Report.
 
+## Scope
+- Write only files inside the Root above. If Root is the home directory or `/`, stop and ask for a project folder.
+- Stay at project level: run every command as the current user (no `sudo`), and leave system services, startup scripts, shell profiles, and user or operating system settings (such as `~/.claude/`) unchanged.
+- List every proposed permission rule and the full text of every hook command in the Gap Report. Write only what was listed and approved.
+
 ## Phase 1: Read-Only Discovery (NO edits)
 1. Inspect existing config if present: `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/rules/`, `.claude/settings.json`, `.mcp.json`, `.claude/skills/`, legacy `.claude/commands/`, and `.gitignore`.
 2. Detect build, test, typecheck, and lint commands from manifests (`package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `.github/workflows/`). If workspace manifests exist (`pnpm-workspace.yaml`, `turbo.json`, `apps/`, `packages/`), note it as a monorepo.
