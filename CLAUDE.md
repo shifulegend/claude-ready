@@ -3,7 +3,7 @@
 Ships one manual Claude Code skill (`/claude-ready`) plus the templates it scaffolds into other repos. There is no build step and no runtime code.
 
 ## Commands
-- Validate everything (about 2s; there is no CI, run it before every push): `bash scripts/validate.sh`
+- Validate everything (a few seconds; there is no CI, run it before every push): `bash scripts/validate.sh`
 - Lint shell: `shellcheck scripts/install.sh scripts/validate.sh`
 - Preview an install without writing: `bash scripts/install.sh --global --dry-run`
 

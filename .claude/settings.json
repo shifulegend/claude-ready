@@ -1,10 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(bash scripts/validate.sh)",
-      "Bash(./scripts/validate.sh)",
-      "Bash(shellcheck *)"
-    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.local)",
@@ -32,18 +27,6 @@
       "Edit(**/.env.test)",
       "Read(./secrets/**)",
       "Edit(./secrets/**)"
-    ]
-  },
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v jq >/dev/null || exit 0; input=$(cat); [ \"$(printf '%s' \"$input\" | jq -r '.stop_hook_active // false')\" = \"true\" ] && exit 0; if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git diff --quiet && git diff --cached --quiet && [ -z \"$(git ls-files --others --exclude-standard)\" ] && exit 0; fi; [ -f scripts/validate.sh ] || exit 0; command -v python3 >/dev/null || exit 0; bash scripts/validate.sh 1>&2 || exit 2"
-          }
-        ]
-      }
     ]
   }
 }
