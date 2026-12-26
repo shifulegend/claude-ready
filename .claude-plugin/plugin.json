@@ -1,0 +1,10 @@
+{
+  "name": "repo-config-audit",
+  "description": "Manual /claude-ready skill that audits a repository and scaffolds lean CLAUDE.md, path-scoped rules, and settings permissions and hooks.",
+  "version": "1.0.0",
+  "author": { "name": "Yantra", "url": "https://github.com/shifulegend" },
+  "homepage": "https://github.com/shifulegend/claude-ready",
+  "repository": "https://github.com/shifulegend/claude-ready",
+  "license": "MIT",
+  "keywords": ["claude-code", "skill", "claude-md", "audit", "permissions", "hooks", "setup"]
+}
